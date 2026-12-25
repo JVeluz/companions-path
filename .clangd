@@ -1,0 +1,4 @@
+CompileFlags:
+  Add:
+    - "-IJ:/Projets/commonlibsse-ng-template/lib/SKSEMenuFramework/resources"
+    - "-IJ:/Projets/commonlibsse-ng-template/src"
