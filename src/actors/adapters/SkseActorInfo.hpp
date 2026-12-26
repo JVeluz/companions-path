@@ -7,9 +7,9 @@
 
 #include <RE/Skyrim.h>
 
-#include "../ports/SkyrimActor.hpp"
-#include "SkseFormResolver.hpp"
 #include "types.hpp"
+#include "infrastructure/SkseFormResolver.hpp"
+#include "../ports/SkyrimActor.hpp"
 
 namespace CompanionsPath
 {

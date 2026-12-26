@@ -1,13 +1,13 @@
 // adapters/SkyrimFollower.hpp
 #pragma once
 
-#include <format>
 #include <unordered_set>
 #include <vector>
 
 #include <RE/Skyrim.h>
 
 #include "../ports/GameFollower.hpp"
+#include "infrastructure/SkseFormResolver.hpp"
 
 namespace CompanionsPath
 {
@@ -21,7 +21,7 @@ namespace CompanionsPath
             ids.reserve(followers.size());
 
             for (const auto* actor : followers) {
-                ids.push_back(makeActorId(actor));
+                ids.push_back(SkseFormResolver::makeActorId(actor));
             }
             return ids;
         }
@@ -126,18 +126,6 @@ namespace CompanionsPath
             }
 
             return false;
-        }
-
-        static ActorId makeActorId(const RE::Actor* actor)
-        {
-            if (!actor) {
-                return "";
-            }
-
-            if (const auto* file = actor->GetFile(0)) {
-                return std::format("{}|{:06X}", file->GetFilename(), actor->GetLocalFormID());
-            }
-            return std::format("Dynamic|{:08X}", actor->GetFormID());
         }
     };
 }

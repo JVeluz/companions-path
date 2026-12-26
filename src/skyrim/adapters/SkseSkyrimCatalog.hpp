@@ -18,7 +18,7 @@
 
 #include "../ports/SkyrimCatalog.hpp"
 
-#include "actors/adapters/SkseFormResolver.hpp"
+#include "infrastructure/SkseFormResolver.hpp"
 
 namespace CompanionsPath
 {

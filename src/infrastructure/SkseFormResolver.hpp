@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+#include <format>
 #include <string>
 #include <string_view>
 
@@ -11,6 +13,44 @@ namespace CompanionsPath
 {
     struct SkseFormResolver
     {
+        static std::string makeFormId(const RE::TESForm* form)
+        {
+            if (!form) {
+                return "";
+            }
+
+            const RE::FormID formId = form->GetFormID();
+            const std::uint8_t modIndex = static_cast<std::uint8_t>(formId >> 24);
+
+            if (modIndex == 0xFF) {
+                return std::format("Dynamic|{:08X}", formId);
+            }
+
+            if (auto* dataHandler = RE::TESDataHandler::GetSingleton()) {
+                if (modIndex == 0xFE) {
+                    const std::uint16_t lightIndex = static_cast<std::uint16_t>((formId >> 12) & 0x0FFF);
+                    if (const auto* file = dataHandler->LookupLoadedLightModByIndex(lightIndex)) {
+                        return std::format("{}|{:03X}", file->GetFilename(), formId & 0x0FFF);
+                    }
+                } else {
+                    if (const auto* file = dataHandler->LookupLoadedModByIndex(modIndex)) {
+                        return std::format("{}|{:06X}", file->GetFilename(), formId & 0x00FFFFFF);
+                    }
+                }
+            }
+
+            // Fallback si introuvable dans le load order
+            if (const auto* file = form->GetFile(0)) {
+                return std::format("{}|{:06X}", file->GetFilename(), form->GetLocalFormID());
+            }
+            return std::format("Dynamic|{:08X}", formId);
+        }
+
+        static ActorId makeActorId(const RE::Actor* actor)
+        {
+            return makeFormId(actor);
+        }
+
         static RE::TESForm* resolveForm(const std::string& identifier)
         {
             if (identifier.empty()) {
@@ -30,7 +70,12 @@ namespace CompanionsPath
                             return RE::TESForm::LookupByID(parsedId);
                         }
                         if (auto* dataHandler = RE::TESDataHandler::GetSingleton()) {
-                            return dataHandler->LookupForm(parsedId, pluginName);
+                            if (auto* form = dataHandler->LookupForm(parsedId, pluginName)) {
+                                return form;
+                            }
+                            if (pluginName == "Update.esm") {
+                                return dataHandler->LookupForm(parsedId, "Skyrim.esm");
+                            }
                         }
                     }
                 } catch (const std::exception&) {
